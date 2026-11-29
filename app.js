@@ -52,7 +52,12 @@ function render(){
   const r=remaining(),p=total()-r,run=!!S.endAt;
   const editing=!run&&r===total()&&!S.pomo;
   $("picker").hidden=!editing;$("time").hidden=editing;$("reset").hidden=editing||(S.pomo&&!run&&r===total()&&S.phase==="focus"&&S.round===1);
-  if(!editing)$("time").innerHTML=unitParts(r).map(([n,l])=>`<b>${n}</b><small>${l}</small>`).join("");
+  $("time").classList.toggle("mmss",!!S.pomo);
+  if(S.pomo){const t=Math.ceil(r/1000);$("time").innerHTML=`<b>${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}</b>`}
+  else if(!editing)$("time").innerHTML=unitParts(r).map(([n,l])=>`<b>${n}</b><small>${l}</small>`).join("");
+  $("ptabs").hidden=$("pdots").hidden=!S.pomo;
+  if(S.pomo){$("ptabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.ph===S.phase));
+    $("pdots").querySelectorAll("i").forEach((d,i)=>d.classList.toggle("on",i<S.round-(S.phase==="focus"?1:0)||(i===S.round-1&&S.phase==="focus"&&run)))}
   if(document.activeElement!==$("ph"))$("ph").value=Math.floor(S.dur/60);
   if(document.activeElement!==$("pm"))$("pm").value=String(S.dur%60).padStart(2,"0");
   $("barWrap").style.visibility=editing?"hidden":"visible";drawBar();
@@ -69,8 +74,7 @@ function render(){
   $("pomoBtn").setAttribute("aria-checked",!!S.pomo);
   $("go").textContent=run?"Pause":r===0?"Again":(r<total()?"Resume":"Start");$("go").classList.toggle("pause",run);
   const lines=[];
-  if(S.pomo)lines.push(S.phase==="focus"?"Focus · round "+S.round+" of 4":S.phase==="long"?"Long break":"Short break");
-  else if(editing)lines.push("click and type to change time");
+  if(editing)lines.push("click and type to change time");
   if(run)lines.push("You will finish at "+clock(S.endAt));
   else if(r>0)lines.push("You will finish "+clock(Date.now()+r)+(r===total()?" if you start now":" if you resume now"));
   $("meta").innerHTML=lines.join("<br>");
@@ -102,6 +106,7 @@ $("go").onclick=async()=>{
   try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}
 };
 $("reset").onclick=()=>{S.endAt=0;if(S.pomo){S.phase="focus";S.round=1}S.left=total();save();render()};
+$("ptabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.phase=b.dataset.ph;S.endAt=0;S.left=total();save();render()};
 $("pomoBtn").onclick=()=>{S.pomo=!S.pomo;S.phase="focus";S.round=1;S.endAt=0;S.left=total();save();render()};
 
 const bump=(u,d)=>{let h=Math.floor(S.dur/60),m=S.dur%60;
