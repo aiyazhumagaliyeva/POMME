@@ -1,12 +1,13 @@
 {
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString("en-CA");
-let S={dur:60,left:3600000,endAt:0,todos:[{t:"Try the timer",d:false}],worked:{}};
+let S={pomo:false,phase:"focus",round:1,dur:60,left:3600000,endAt:0,todos:[{t:"Try the timer",d:false}],worked:{}};
 try{const s=JSON.parse(localStorage.getItem("appleTimer2"));if(s)S={...S,...s}}catch(e){}
 let fileHandle=null,fileT=0;
 const save=()=>{try{localStorage.setItem("appleTimer2",JSON.stringify(S))}catch(e){}
   if(fileHandle){clearTimeout(fileT);fileT=setTimeout(writeFile,600)}};
-const total=()=>S.dur*60000;
+const PHASE={focus:25,short:5,long:15};
+const total=()=>(S.pomo?PHASE[S.phase||"focus"]:S.dur)*60000;
 const remaining=()=>S.endAt?Math.max(0,S.endAt-Date.now()):S.left;
 const unitParts=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
   if(h)return [[h,"hr"],[m,"min"]];if(m)return [[m,"min"],[x,"sec"]];return [[x,"sec"]]};
@@ -33,16 +34,24 @@ function setDur(min){
   if(running){S.endAt=Date.now()+Math.max(0,total()-passed)}else{S.left=total()}
   save();render();
 }
+const notify=b=>{try{if(window.Notification&&Notification.permission==="granted")new Notification("POMME",{body:b})}catch(e){}};
 function finish(){
-  S.endAt=0;S.left=0;tone([660,880,1320]);
-  try{if(window.Notification&&Notification.permission==="granted")new Notification("POMME",{body:"Time's up! Nice work."})}catch(e){}
+  tone([660,880,1320]);
+  if(S.pomo){
+    const wasFocus=S.phase==="focus";
+    if(wasFocus){S.phase=S.round%4===0?"long":"short"}else{S.round=S.phase==="long"?1:S.round+1;S.phase="focus"}
+    S.left=total();S.endAt=Date.now()+S.left;lastTick=Date.now();
+    notify(wasFocus?(S.phase==="long"?"Great work! Take a long 15 min break.":"Nice! Take a 5 min break."):"Break's over. Back to focus!");
+    save();render();if(wasFocus)cheer(3200);return;
+  }
+  S.endAt=0;S.left=0;notify("Time's up! Nice work.");
   save();render();cheer(3200);
 }
 
 function render(){
   const r=remaining(),p=total()-r,run=!!S.endAt;
-  const editing=!run&&r===total();
-  $("picker").hidden=!editing;$("time").hidden=editing;$("reset").hidden=editing;
+  const editing=!run&&r===total()&&!S.pomo;
+  $("picker").hidden=!editing;$("time").hidden=editing;$("reset").hidden=editing||(S.pomo&&!run&&r===total()&&S.phase==="focus"&&S.round===1);
   if(!editing)$("time").innerHTML=unitParts(r).map(([n,l])=>`<b>${n}</b><small>${l}</small>`).join("");
   if(document.activeElement!==$("ph"))$("ph").value=Math.floor(S.dur/60);
   if(document.activeElement!==$("pm"))$("pm").value=String(S.dur%60).padStart(2,"0");
@@ -57,11 +66,13 @@ function render(){
   
   $("stage").classList.toggle("cheering",pose==="cheer");
 
+  $("pomoBtn").setAttribute("aria-checked",!!S.pomo);
   $("go").textContent=run?"Pause":r===0?"Again":(r<total()?"Resume":"Start");$("go").classList.toggle("pause",run);
   const lines=[];
-  if(editing)lines.push("click and type to change time");
+  if(S.pomo)lines.push(S.phase==="focus"?"Focus · round "+S.round+" of 4":S.phase==="long"?"Long break":"Short break");
+  else if(editing)lines.push("click and type to change time");
   if(run)lines.push("You will finish at "+clock(S.endAt));
-  else if(r>0)lines.push("You will finish "+clock(Date.now()+r)+(editing?" if you start now":" if you resume now"));
+  else if(r>0)lines.push("You will finish "+clock(Date.now()+r)+(r===total()?" if you start now":" if you resume now"));
   $("meta").innerHTML=lines.join("<br>");
 
   const row=(t,i)=>`<li class="${t.d?"done":""}" ><label><input type="checkbox" data-i="${i}" ${t.d?"checked":""} aria-label="Done"><span>${esc(t.t)}</span></label>${t.d?"":`<button class="up" data-top="${i}" aria-label="Do this now" title="Do this now">↑</button>`}<button class="x" data-del="${i}" aria-label="Delete"><img src="assets/x.svg" alt=""></button></li>`;
@@ -90,7 +101,8 @@ $("go").onclick=async()=>{
   try{audio=audio||new AudioContext();audio.resume()}catch(e){}
   try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}
 };
-$("reset").onclick=()=>{S.endAt=0;S.left=total();save();render()};
+$("reset").onclick=()=>{S.endAt=0;if(S.pomo){S.phase="focus";S.round=1}S.left=total();save();render()};
+$("pomoBtn").onclick=()=>{S.pomo=!S.pomo;S.phase="focus";S.round=1;S.endAt=0;S.left=total();save();render()};
 
 const bump=(u,d)=>{let h=Math.floor(S.dur/60),m=S.dur%60;
   if(u==="h")h=Math.max(0,Math.min(23,h+d));else{m=Math.round(m/5)*5+d*5;if(m>=60){if(h<23){h++;m=0}else m=55}if(m<0){if(h>0){h--;m=55}else m=0}}

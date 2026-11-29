@@ -1,6 +1,6 @@
 # POMME
 
-A small focus timer with a to-do list and a hand-drawn apple that cheers you on.
+A small focus timer with a to-do list and a hand-drawn apple that cheers you on. Set any session length, or switch on **Pomodoro** mode (25 min focus, 5 min breaks, a 15 min break after every 4 rounds).
 Illustrations and design by Aiya Zhumagaliyeva — [aiyazhumagaliyeva.com](https://aiyazhumagaliyeva.com)
 
 ## Use it
