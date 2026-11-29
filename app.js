@@ -1,13 +1,15 @@
 {
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString("en-CA");
-let S={pomo:false,phase:"focus",round:1,dur:60,left:3600000,endAt:0,todos:[{t:"Try the timer",d:false}],worked:{}};
+let S={focusMin:25,pomo:false,phase:"focus",round:1,dur:60,left:3600000,endAt:0,todos:[{t:"Try the timer",d:false}],worked:{}};
 try{const s=JSON.parse(localStorage.getItem("appleTimer2"));if(s)S={...S,...s}}catch(e){}
+if(!S.focusMin)S.focusMin=25;
 let fileHandle=null,fileT=0;
 const save=()=>{try{localStorage.setItem("appleTimer2",JSON.stringify(S))}catch(e){}
   if(fileHandle){clearTimeout(fileT);fileT=setTimeout(writeFile,600)}};
 const PHASE={focus:25,short:5,long:15};
-const total=()=>(S.pomo?PHASE[S.phase||"focus"]:S.dur)*60000;
+const D=()=>S.pomo?S.focusMin:S.dur;
+const total=()=>(S.pomo?(S.phase==="short"||S.phase==="long"?PHASE[S.phase]:S.focusMin):S.dur)*60000;
 const remaining=()=>S.endAt?Math.max(0,S.endAt-Date.now()):S.left;
 const unitParts=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
   if(h)return [[h,"hr"],[m,"min"]];if(m)return [[m,"min"],[x,"sec"]];return [[x,"sec"]]};
@@ -30,7 +32,7 @@ function tone(notes,type){try{audio=audio||new AudioContext();const t=audio.curr
 function setDur(min){
   min=Math.max(1,Math.min(1439,Math.round(min)));
   const running=!!S.endAt,passed=total()-remaining();
-  S.dur=min;
+  if(S.pomo)S.focusMin=min;else S.dur=min;
   if(running){S.endAt=Date.now()+Math.max(0,total()-passed)}else{S.left=total()}
   save();render();
 }
@@ -50,16 +52,16 @@ function finish(){
 
 function render(){
   const r=remaining(),p=total()-r,run=!!S.endAt;
-  const editing=!run&&r===total()&&!S.pomo;
+  const editing=!run&&r===total()&&(!S.pomo||S.phase==="focus");
+  document.body.classList.toggle("pomo-on",!!S.pomo);
   $("picker").hidden=!editing;$("time").hidden=editing;$("reset").hidden=editing||(S.pomo&&!run&&r===total()&&S.phase==="focus"&&S.round===1);
   $("time").classList.toggle("mmss",!!S.pomo);
-  if(S.pomo){const t=Math.ceil(r/1000);$("time").innerHTML=`<b>${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}</b>`}
+  if(S.pomo&&!editing){const t=Math.ceil(r/1000);$("time").innerHTML=`<b>${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}</b>`}
   else if(!editing)$("time").innerHTML=unitParts(r).map(([n,l])=>`<b>${n}</b><small>${l}</small>`).join("");
-  $("ptabs").hidden=$("pdots").hidden=!S.pomo;
-  if(S.pomo){$("ptabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.ph===S.phase));
-    $("pdots").querySelectorAll("i").forEach((d,i)=>d.classList.toggle("on",i<S.round-(S.phase==="focus"?1:0)||(i===S.round-1&&S.phase==="focus"&&run)))}
-  if(document.activeElement!==$("ph"))$("ph").value=Math.floor(S.dur/60);
-  if(document.activeElement!==$("pm"))$("pm").value=String(S.dur%60).padStart(2,"0");
+  $("ptabs").hidden=!S.pomo;
+  if(S.pomo){$("ptabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.ph===S.phase));}
+  if(document.activeElement!==$("ph"))$("ph").value=Math.floor(D()/60);
+  if(document.activeElement!==$("pm"))$("pm").value=String(D()%60).padStart(2,"0");
   $("barWrap").style.visibility=editing?"hidden":"visible";drawBar();
 
   const tn=S.todos.length,td=S.todos.filter(t=>t.d).length,allDone=tn&&td===tn;
@@ -109,10 +111,10 @@ $("reset").onclick=()=>{S.endAt=0;if(S.pomo){S.phase="focus";S.round=1}S.left=to
 $("ptabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.phase=b.dataset.ph;S.endAt=0;S.left=total();save();render()};
 $("pomoBtn").onclick=()=>{S.pomo=!S.pomo;S.phase="focus";S.round=1;S.endAt=0;S.left=total();save();render()};
 
-const bump=(u,d)=>{let h=Math.floor(S.dur/60),m=S.dur%60;
+const bump=(u,d)=>{let h=Math.floor(D()/60),m=D()%60;
   if(u==="h")h=Math.max(0,Math.min(23,h+d));else{m=Math.round(m/5)*5+d*5;if(m>=60){if(h<23){h++;m=0}else m=55}if(m<0){if(h>0){h--;m=55}else m=0}}
   if(h===0&&m===0)m=5;setDur(h*60+m)};
-const sync=i=>{i.value=i===$("ph")?Math.floor(S.dur/60):String(S.dur%60).padStart(2,"0")};
+const sync=i=>{i.value=i===$("ph")?Math.floor(D()/60):String(D()%60).padStart(2,"0")};
 const commit=()=>{const h=Math.min(23,+$("ph").value||0),m=Math.min(59,+$("pm").value||0);setDur(Math.max(1,h*60+m))};
 for(const i of [$("ph"),$("pm")]){
   i.onfocus=()=>i.select();i.onclick=()=>i.select();
