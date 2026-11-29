@@ -14,6 +14,14 @@ Open `index.html` in a browser. No install, no build step.
 3. Under **Source**, choose **Deploy from a branch**, pick `main` and `/ (root)`, and save.
 4. After a minute your app is live at `https://<your-username>.github.io/<repo-name>/`.
 
+## Install it as an app
+
+Once the site is live, anyone can install POMME like a normal app (with its own icon and window, and it works offline):
+
+- **Safari (Mac):** open the site, then **File → Add to Dock**.
+- **Chrome / Edge:** open the site, then click the **install icon** at the right end of the address bar (or **⋮ → Cast, save and share → Install page as app**).
+- **iPhone:** Safari → Share → **Add to Home Screen**.
+
 ## Where tasks are saved
 
 - **By default:** in each person's own browser (localStorage). Every visitor has their own private list. It stays until they clear their browser data.

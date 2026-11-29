@@ -1,0 +1,15 @@
+{
+  "name": "POMME",
+  "short_name": "POMME",
+  "description": "A focus timer and to-do list with a little apple that cheers you on.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9d79f",
+  "theme_color": "#e9d79f",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
