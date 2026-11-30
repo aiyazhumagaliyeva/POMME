@@ -1,11 +1,16 @@
 {
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString("en-CA");
-let S={focusMin:25,pomo:false,phase:"focus",round:1,dur:60,left:3600000,endAt:0,todos:[{t:"Try the timer",d:false}],worked:{}};
+let S={day:"",hist:{},nid:1,focusMin:25,pomo:false,phase:"focus",round:1,dur:60,left:3600000,endAt:0,todos:[{t:"Try the timer",d:false}],worked:{}};
 try{const s=JSON.parse(localStorage.getItem("appleTimer2"));if(s)S={...S,...s}}catch(e){}
 if(!S.focusMin)S.focusMin=25;
+if(!S.hist)S.hist={};if(!S.nid)S.nid=1;
+S.todos.forEach(t=>{if(!t.id)t.id=S.nid++});
+function logDay(){const d=today(),h=S.hist[d]||(S.hist[d]={});S.todos.forEach(t=>{h[t.id]={t:t.t,d:t.d}})}
+function rollDay(){const d=today();if(S.day&&S.day!==d){S.todos=S.todos.filter(t=>!t.d)}S.day=d}
+rollDay();
 let fileHandle=null,fileT=0;
-const save=()=>{try{localStorage.setItem("appleTimer2",JSON.stringify(S))}catch(e){}
+const save=()=>{logDay();try{localStorage.setItem("appleTimer2",JSON.stringify(S))}catch(e){}
   if(fileHandle){clearTimeout(fileT);fileT=setTimeout(writeFile,600)}};
 const PHASE={focus:25,short:5,long:15};
 const D=()=>S.pomo?S.focusMin:S.dur;
@@ -50,6 +55,7 @@ function finish(){
   save();render();cheer(3200);
 }
 
+let lastL="",lastD="",popId=0;
 function render(){
   const r=remaining(),p=total()-r,run=!!S.endAt;
   const editing=!run&&r===total()&&(!S.pomo||S.phase==="focus");
@@ -81,17 +87,19 @@ function render(){
   else if(r>0)lines.push("You will finish "+clock(Date.now()+r)+(r===total()?" if you start now":" if you resume now"));
   $("meta").innerHTML=lines.join("<br>");
 
-  const row=(t,i)=>`<li class="${t.d?"done":""}" ><label><input type="checkbox" data-i="${i}" ${t.d?"checked":""} aria-label="Done"><span>${esc(t.t)}</span></label>${t.d?"":`<button class="up" data-top="${i}" aria-label="Do this now" title="Do this now">↑</button>`}<button class="x" data-del="${i}" aria-label="Delete"><img src="assets/x.svg" alt=""></button></li>`;
+  const row=(t,i)=>`<li class="${t.d?"done":""}${t.id===popId?" pop":""}"><label><input type="checkbox" data-i="${i}" ${t.d?"checked":""} aria-label="Done"><span>${esc(t.t)}</span></label>${t.d?"":`<button class="up" data-top="${i}" aria-label="Do this now" title="Do this now">↑</button>`}<button class="x" data-del="${i}" aria-label="Delete"><img src="assets/x.svg" alt=""></button></li>`;
   const pairs=S.todos.map((t,i)=>[t,i]);
   const open=pairs.filter(([t])=>!t.d),fin=pairs.filter(([t])=>t.d);
-  $("list").innerHTML=open.length?open.map(([t,i])=>row(t,i)).join(""):'<li class="empty">All clear</li>';
-  $("done").innerHTML=fin.map(([t,i])=>row(t,i)).join("");
+  const _L=open.length?open.map(([t,i])=>row(t,i)).join(""):'<li class="empty">All clear</li>';
+  const _D=fin.map(([t,i])=>row(t,i)).join("");
+  if(_L!==lastL){$("list").innerHTML=_L;lastL=_L}if(_D!==lastD){$("done").innerHTML=_D;lastD=_D}popId=0;
   document.title=run?short(r)+" left · POMME":"POMME";
 }
 
 function drawBar(){$("bar").style.width=Math.min(100,(total()-remaining())/total()*100)+"%"}
 (function loop(){if(S.endAt)drawBar();requestAnimationFrame(loop)})();
 let lastSec=-1,saveN=0;
+setInterval(()=>{if(S.day!==today()){rollDay();save();render()}},60000);
 setInterval(()=>{
   const now=Date.now();
   if(S.endAt){S.worked[today()]=(S.worked[today()]||0)+Math.min(now-lastTick,5000);if(++saveN%20===0)save()}
@@ -135,17 +143,25 @@ function cheer(ms=1800){
   tone([784,1047,1319],"triangle");
   clearTimeout(cheerT);cheerT=setTimeout(()=>{cheering=false;render()},ms);
 }
-$("form").onsubmit=e=>{e.preventDefault();const v=$("task").value.trim();if(!v)return;S.todos.push({t:v,d:false});$("task").value="";save();render()};
+const grow=()=>{const a=$("task");a.style.height="auto";a.style.height=Math.min(a.scrollHeight,84)+"px"};
+$("task").addEventListener("input",grow);
+$("task").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("form").requestSubmit()}});
+$("form").onsubmit=e=>{e.preventDefault();const v=$("task").value.replace(/\s+$/,"").replace(/^\s+/,"");if(!v)return;S.todos.push({id:S.nid++,t:v,d:false});$("task").value="";grow();save();render()};
 for(const id of ["list","done"]){
-  $(id).onchange=e=>{const i=e.target.dataset.i;if(i!=null){S.todos[i].d=e.target.checked;save();if(e.target.checked)cheer();else render()}};
+  $(id).onchange=e=>{const i=e.target.dataset.i;if(i!=null){S.todos[i].d=e.target.checked;if(e.target.checked)popId=S.todos[i].id;save();if(e.target.checked)cheer();else render()}};
   $(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;
-    if(b.dataset.del!=null){S.todos.splice(b.dataset.del,1);save();render()}
+    if(b.dataset.del!=null){const [g]=S.todos.splice(b.dataset.del,1);if(g&&S.hist[today()])delete S.hist[today()][g.id];save();render()}
     if(b.dataset.top!=null){const[t]=S.todos.splice(b.dataset.top,1);S.todos.unshift(t);save();render()}};
 }
-const route=()=>{const on=location.hash==="#about";document.body.classList.toggle("on-about",on);$("aboutPage").hidden=!on;if(on)scrollTo(0,0)};
+const fmtDay=d=>{const t=today();if(d===t)return "Today";const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};
+function renderPast(){logDay();const days=Object.keys(S.hist).filter(d=>Object.keys(S.hist[d]).length).sort().reverse();
+  $("pastList").innerHTML=days.length?days.map(d=>{const items=Object.values(S.hist[d]);return `<div class="pastday"><div class="head"><h2>To do:</h2><span>${esc(fmtDay(d))}</span></div><ul>${items.map(t=>`<li class="${t.d?"done":""}"><i class="ic"></i><span>${esc(t.t)}</span></li>`).join("")}</ul></div>`}).join(""):'<p class="pastempty">Your lists from each day will show up here.</p>'}
+const route=()=>{const h=location.hash,a=h==="#about",p=h==="#past";document.body.classList.toggle("on-about",a);document.body.classList.toggle("on-past",p);
+  $("aboutPage").hidden=!a;$("pastPage").hidden=!p;if(p)renderPast();
+  $("aboutLink").setAttribute("aria-current",a?"page":"false");$("pastLink").setAttribute("aria-current",p?"page":"false");if(a||p)scrollTo(0,0)};
 addEventListener("hashchange",route);route();
 $("clear").onclick=()=>{S.todos=S.todos.filter(t=>!t.d);save();render()};
-document.addEventListener("keydown",e=>{if(e.code==="Space"&&!["INPUT","BUTTON"].includes(e.target.tagName)){e.preventDefault();$("go").click()}});
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&!["INPUT","BUTTON","TEXTAREA"].includes(e.target.tagName)){e.preventDefault();$("go").click()}});
 addEventListener("pagehide",save);
 
 

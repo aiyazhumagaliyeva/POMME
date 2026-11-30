@@ -7,11 +7,11 @@
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="theme-color" content="#e9d79f">
+<meta name="theme-color" content="#efd99d">
 <meta name="apple-mobile-web-app-title" content="POMME">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,7 +19,7 @@
 <main>
   <header class="top">
     <a class="brand" href="#"><span id="appName">POMME</span></a>
-    <a class="aboutbtn" id="aboutLink" href="#about">About</a>
+    <nav class="menu"><a class="aboutbtn" id="pastLink" href="#past">Past notes</a><a class="aboutbtn" id="aboutLink" href="#about">About</a></nav>
   </header>
   <section class="aboutpage" id="aboutPage" hidden>
     <img class="aboutapple" src="assets/apple-cheer.png" alt="">
@@ -28,6 +28,10 @@
     <p>Pomme is French for apple. It was always funny to me how Pomodoro is literally a tomato, so I wanted to try a different approach with a different fruit :)</p>
     <p>Made by Aiya, a product designer based in NY. <a href="https://aiyazhumagaliyeva.com" target="_blank" rel="noopener">aiyazhumagaliyeva.com</a></p>
     <p class="sync" id="syncText">Your tasks are saved in this browser.</p><button class="syncbtn" id="syncBtn" hidden>Keep tasks in a file</button>
+  </section>
+  <section class="pastpage" id="pastPage" hidden>
+    <h1>Past notes</h1>
+    <div id="pastList"></div>
   </section>
   <section class="left">
     <div class="stage" id="stage" aria-hidden="true">
@@ -54,7 +58,7 @@
 
   <section class="card">
         <div class="head"><h2>To do:</h2><span id="date"></span></div>
-    <form id="form"><input type="text" id="task" placeholder="Add a task" autocomplete="off" aria-label="New task"><button class="add" aria-label="Add task"><svg viewBox="5 4 16 15" width="18" height="17" aria-hidden="true"><path d="M19.7519 12.1579L14.7128 17.7276C14.555 17.902 14.341 18 14.1179 18C13.8948 18 13.6808 17.902 13.523 17.7276C13.3652 17.5533 13.2766 17.3167 13.2766 17.0701C13.2766 16.8235 13.3652 16.587 13.523 16.4126L17.1281 12.4294H6.83986C6.61711 12.4294 6.40349 12.3316 6.24599 12.1576C6.08848 11.9835 6 11.7474 6 11.5012C6 11.255 6.08848 11.0188 6.24599 10.8448C6.40349 10.6707 6.61711 10.5729 6.83986 10.5729H17.1281L13.5244 6.58743C13.3666 6.41304 13.278 6.17652 13.278 5.9299C13.278 5.68327 13.3666 5.44675 13.5244 5.27236C13.6822 5.09797 13.8962 5 14.1193 5C14.3424 5 14.5564 5.09797 14.7142 5.27236L19.7533 10.8421C19.8316 10.9284 19.8937 11.031 19.9361 11.144C19.9784 11.257 20.0001 11.3781 20 11.5003C19.9999 11.6226 19.9779 11.7436 19.9353 11.8565C19.8927 11.9693 19.8304 12.0718 19.7519 12.1579Z" fill="#fff"/></svg></button></form>
+    <form id="form"><textarea id="task" rows="1" placeholder="Add a task" autocomplete="off" aria-label="New task"></textarea><button class="add" aria-label="Add task"><svg viewBox="5 4 16 15" width="18" height="17" aria-hidden="true"><path d="M19.7519 12.1579L14.7128 17.7276C14.555 17.902 14.341 18 14.1179 18C13.8948 18 13.6808 17.902 13.523 17.7276C13.3652 17.5533 13.2766 17.3167 13.2766 17.0701C13.2766 16.8235 13.3652 16.587 13.523 16.4126L17.1281 12.4294H6.83986C6.61711 12.4294 6.40349 12.3316 6.24599 12.1576C6.08848 11.9835 6 11.7474 6 11.5012C6 11.255 6.08848 11.0188 6.24599 10.8448C6.40349 10.6707 6.61711 10.5729 6.83986 10.5729H17.1281L13.5244 6.58743C13.3666 6.41304 13.278 6.17652 13.278 5.9299C13.278 5.68327 13.3666 5.44675 13.5244 5.27236C13.6822 5.09797 13.8962 5 14.1193 5C14.3424 5 14.5564 5.09797 14.7142 5.27236L19.7533 10.8421C19.8316 10.9284 19.8937 11.031 19.9361 11.144C19.9784 11.257 20.0001 11.3781 20 11.5003C19.9999 11.6226 19.9779 11.7436 19.9353 11.8565C19.8927 11.9693 19.8304 12.0718 19.7519 12.1579Z" fill="#fff"/></svg></button></form>
     <div class="lists">
       <div class="scroll todo"><ul id="list"></ul></div>
       <div class="donehead"><h3>Done</h3><button class="clear" id="clear">clear</button></div>

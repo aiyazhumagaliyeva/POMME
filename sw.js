@@ -1,11 +1,11 @@
 // Offline support: cache the app files so POMME opens without internet.
-const CACHE = "pomme-v5";
+const CACHE = "pomme-v6";
 const FILES = [
   "./", "index.html", "style.css", "app.js", "manifest.webmanifest",
   "assets/apple-cheer.png", "assets/apple-worry.png", "assets/calm-body.png",
   "assets/calm-handL.png", "assets/calm-handR.png", "assets/calm-stem.png",
   "assets/check-fat.svg", "assets/circle.svg", "assets/x.svg", "assets/logo.svg",
-  "assets/paper.jpg", "assets/icon-180.png", "assets/icon-192.png", "assets/icon-512.png"
+  "assets/icon-180.png", "assets/icon-192.png", "assets/icon-512.png"
 ];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 self.addEventListener("activate", e => e.waitUntil(
