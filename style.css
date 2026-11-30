@@ -6,7 +6,7 @@
 :root{color-scheme:light;--navy:#b1000c;--deep:#b1000c;--red:#ff5039;--green:#b1000c;--sun:#ffbd23}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#efd99d;color:#000;font:13px/1.35 Nunito,ui-rounded,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;overflow-x:clip}
+body{margin:0;background:#efd99d;color:#000;font:13px/1.35 Nunito,ui-rounded,system-ui,sans-serif;display:grid;place-items:start center;min-height:100vh;overflow-x:clip}
 .drag{position:fixed;inset:0 0 auto 0;height:28px;app-region:drag;-webkit-app-region:drag;z-index:5}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;app-region:no-drag}

@@ -1,5 +1,5 @@
 // Offline support: cache the app files so POMME opens without internet.
-const CACHE = "pomme-v8";
+const CACHE = "pomme-v9";
 const FILES = [
   "./", "index.html", "style.css", "app.js", "manifest.webmanifest",
   "assets/apple-cheer.png", "assets/apple-worry.png", "assets/calm-body.png",
