@@ -82,7 +82,6 @@ function render(){
   $("pomoBtn").setAttribute("aria-checked",!!S.pomo);
   $("go").textContent=run?"Pause":r===0?"Again":(r<total()?"Resume":"Start");$("go").classList.toggle("pause",run);
   const lines=[];
-  if(editing)lines.push("click and type to change time");
   if(run)lines.push("You will finish at "+clock(S.endAt));
   else if(r>0)lines.push("You will finish "+clock(Date.now()+r)+(r===total()?" if you start now":" if you resume now"));
   $("meta").innerHTML=lines.join("<br>");
@@ -145,8 +144,9 @@ function cheer(ms=1800){
 }
 const grow=()=>{const a=$("task");a.style.height="auto";a.style.height=Math.min(a.scrollHeight,84)+"px"};
 $("task").addEventListener("input",grow);
-$("task").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("form").requestSubmit()}});
-$("form").onsubmit=e=>{e.preventDefault();const v=$("task").value.replace(/\s+$/,"").replace(/^\s+/,"");if(!v)return;S.todos.push({id:S.nid++,t:v,d:false});$("task").value="";grow();save();render()};
+$("task").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();addTask()}});
+const addTask=()=>{const v=$("task").value.replace(/\s+$/,"").replace(/^\s+/,"");if(!v)return;S.todos.push({id:S.nid++,t:v,d:false});$("task").value="";grow();save();render()};
+$("form").onsubmit=e=>{e.preventDefault();addTask()};
 for(const id of ["list","done"]){
   $(id).onchange=e=>{const i=e.target.dataset.i;if(i!=null){S.todos[i].d=e.target.checked;if(e.target.checked)popId=S.todos[i].id;save();if(e.target.checked)cheer();else render()}};
   $(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;
