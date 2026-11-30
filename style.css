@@ -95,12 +95,16 @@ main{zoom:.88;width:100%;max-width:min(1080px,100vw);padding:40px clamp(24px,3.5
 .aboutpage .sync{margin-top:22px;font-size:15px;color:#555}
 .aboutpage .syncbtn{font-size:15px;display:block;margin:4px 0 0}
 body.on-about .left,body.on-about .card,body.on-past .left,body.on-past .card{display:none!important}
-.pastpage{grid-column:1/-1;justify-self:center;width:100%;max-width:560px;padding:8px 0 40px}
+.pastpage{grid-column:1/-1;justify-self:center;width:100%;max-width:1000px;padding:8px 0 40px}
+#pastList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+@media(max-width:860px){#pastList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#pastList{grid-template-columns:minmax(0,1fr)}}
+.pastempty{grid-column:1/-1}
 .pastpage h1{font:700 40px/1.1 Fredoka,sans-serif;color:var(--deep);margin:4px 0 22px;text-align:center}
-.pastday{background:#fff;border-radius:22px;overflow:hidden;margin-bottom:18px}
+.pastday{background:#fff;border-radius:22px;overflow:hidden}
 .pastday::before{content:"";display:block;height:22px;background:var(--sun)}
-.pastday .head{padding:16px 22px 6px}
-.pastday ul{padding:0 22px 14px}
+.pastday .head{padding:14px 18px 4px}
+.pastday ul{padding:0 18px 12px}
 .pastday li{border-bottom:1px solid rgba(177,0,12,.16);min-height:32px}
 .pastday li .ic{width:20px;height:20px;flex:none;margin-top:6px;background:url(assets/circle.svg) center/100% no-repeat}
 .pastday li.done .ic{background-image:url(assets/check-fat.svg)}
